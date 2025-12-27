@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Equipment Tree View -->
+    <record id="view_equipment_tree" model="ir.ui.view">
+        <field name="name">gearguard.equipment.tree</field>
+        <field name="model">gearguard.equipment</field>
+        <field name="arch" type="xml">
+            <tree string="Equipment" decoration-muted="is_scrapped==True">
+                <field name="name"/>
+                <field name="serial_number"/>
+                <field name="category_id"/>
+                <field name="location"/>
+                <field name="department_id" optional="show"/>
+                <field name="owner_user_id" optional="show" widget="many2one_avatar_user"/>
+                <field name="team_id"/>
+                <field name="warranty_end_date" optional="hide"/>
+                <field name="is_scrapped" invisible="1"/>
+                <field name="open_maintenance_count" string="Open Requests"/>
+            </tree>
+        </field>
+    </record>
+    
+    <!-- Equipment Form View -->
+    <record id="view_equipment_form" model="ir.ui.view">
+        <field name="name">gearguard.equipment.form</field>
+        <field name="model">gearguard.equipment</field>
+        <field name="arch" type="xml">
+            <form string="Equipment">
+                <header>
+                    <button name="action_view_maintenance_requests" type="object" 
+                            string="Create Request" class="btn-primary"
+                            context="{'default_equipment_id': active_id}"
+                            invisible="is_scrapped"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_maintenance_requests" type="object"
+                                class="oe_stat_button" icon="fa-wrench">
+                            <div class="o_stat_info">
+                                <field name="open_maintenance_count" class="o_stat_value"/>
+                                <span class="o_stat_text">Maintenance</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Scrapped" bg_color="text-bg-danger" invisible="not is_scrapped"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Equipment Name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="General Information">
+                            <field name="serial_number" placeholder="Unique serial number"/>
+                            <field name="category_id" options="{'no_create': True}"/>
+                            <field name="location" placeholder="e.g., Building A, Floor 2"/>
+                            <field name="is_scrapped" invisible="1"/>
+                        </group>
+                        <group string="Ownership">
+                            <field name="department_id"/>
+                            <field name="owner_user_id" widget="many2one_avatar_user"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Purchase &amp; Warranty">
+                            <field name="purchase_date"/>
+                            <field name="warranty_months"/>
+                            <field name="warranty_end_date"/>
+                        </group>
+                        <group string="Maintenance Responsibility">
+                            <field name="team_id"/>
+                            <field name="team_member_ids" invisible="1"/>
+                            <field name="default_technician_id" 
+                                   options="{'no_create': True}"
+                                   placeholder="Select default technician..."/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Additional notes about this equipment..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    
+    <!-- Equipment Search View -->
+    <record id="view_equipment_search" model="ir.ui.view">
+        <field name="name">gearguard.equipment.search</field>
+        <field name="model">gearguard.equipment</field>
+        <field name="arch" type="xml">
+            <search string="Search Equipment">
+                <field name="name" string="Equipment" 
+                       filter_domain="['|', ('name', 'ilike', self), ('serial_number', 'ilike', self)]"/>
+                <field name="serial_number"/>
+                <field name="category_id"/>
+                <field name="team_id"/>
+                <field name="department_id"/>
+                <field name="owner_user_id"/>
+                <field name="location"/>
+                <separator/>
+                <filter name="active_equipment" string="Active" domain="[('is_scrapped', '=', False)]"/>
+                <filter name="scrapped_equipment" string="Scrapped" domain="[('is_scrapped', '=', True)]"/>
+                <separator/>
+                <filter name="under_warranty" string="Under Warranty" 
+                        domain="[('warranty_end_date', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <group expand="1" string="Group By">
+                    <filter name="group_by_category" string="Category" context="{'group_by': 'category_id'}"/>
+                    <filter name="group_by_team" string="Team" context="{'group_by': 'team_id'}"/>
+                    <filter name="group_by_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_by_owner" string="Owner" context="{'group_by': 'owner_user_id'}"/>
+                    <filter name="group_by_location" string="Location" context="{'group_by': 'location'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    
+    <!-- Equipment Action -->
+    <record id="action_equipment" model="ir.actions.act_window">
+        <field name="name">Equipment</field>
+        <field name="res_model">gearguard.equipment</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_equipment_search"/>
+        <field name="context">{'search_default_active_equipment': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register your first piece of equipment
+            </p>
+            <p>
+                Track all your company's assets, assign maintenance teams, and manage warranty information.
+            </p>
+        </field>
+    </record>
+    
+</odoo>

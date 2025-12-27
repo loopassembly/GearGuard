@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_department_user,gearguard.department user,model_gearguard_department,base.group_user,1,0,0,0
+access_department_manager,gearguard.department manager,model_gearguard_department,group_maintenance_manager,1,1,1,1
+access_equipment_category_user,gearguard.equipment.category user,model_gearguard_equipment_category,base.group_user,1,0,0,0
+access_equipment_category_manager,gearguard.equipment.category manager,model_gearguard_equipment_category,group_maintenance_manager,1,1,1,1
+access_equipment_user,gearguard.equipment user,model_gearguard_equipment,base.group_user,1,0,0,0
+access_equipment_manager,gearguard.equipment manager,model_gearguard_equipment,group_maintenance_manager,1,1,1,1
+access_team_user,gearguard.team user,model_gearguard_team,base.group_user,1,0,0,0
+access_team_manager,gearguard.team manager,model_gearguard_team,group_maintenance_manager,1,1,1,1
+access_request_stage_user,gearguard.request.stage user,model_gearguard_request_stage,base.group_user,1,0,0,0
+access_request_stage_manager,gearguard.request.stage manager,model_gearguard_request_stage,group_maintenance_manager,1,1,1,1
+access_request_user,gearguard.request base user,model_gearguard_request,base.group_user,1,1,1,0
+access_request_manager,gearguard.request manager,model_gearguard_request,group_maintenance_manager,1,1,1,1

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Department Tree View -->
+    <record id="view_department_tree" model="ir.ui.view">
+        <field name="name">gearguard.department.tree</field>
+        <field name="model">gearguard.department</field>
+        <field name="arch" type="xml">
+            <tree string="Departments">
+                <field name="name"/>
+                <field name="equipment_count" string="# Equipment"/>
+            </tree>
+        </field>
+    </record>
+    
+    <!-- Department Form View -->
+    <record id="view_department_form" model="ir.ui.view">
+        <field name="name">gearguard.department.form</field>
+        <field name="model">gearguard.department</field>
+        <field name="arch" type="xml">
+            <form string="Department">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g., Production, IT, Administration..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <field name="equipment_count" string="Equipment in this Department"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    
+    <!-- Department Action -->
+    <record id="action_department" model="ir.actions.act_window">
+        <field name="name">Departments</field>
+        <field name="res_model">gearguard.department</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first department
+            </p>
+            <p>
+                Departments help track equipment ownership by organizational unit.
+            </p>
+        </field>
+    </record>
+    
+</odoo>

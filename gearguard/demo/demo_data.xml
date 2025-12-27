@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        
+        <!-- Demo Departments -->
+        <record id="department_production" model="gearguard.department">
+            <field name="name">Production</field>
+        </record>
+        
+        <record id="department_administration" model="gearguard.department">
+            <field name="name">Administration</field>
+        </record>
+        
+        <record id="department_it" model="gearguard.department">
+            <field name="name">IT</field>
+        </record>
+        
+        <!-- Demo Teams -->
+        <record id="team_mechanics" model="gearguard.team">
+            <field name="name">Mechanics</field>
+        </record>
+        
+        <record id="team_electricians" model="gearguard.team">
+            <field name="name">Electricians</field>
+        </record>
+        
+        <record id="team_it_support" model="gearguard.team">
+            <field name="name">IT Support</field>
+        </record>
+        
+        <!-- Demo Categories -->
+        <record id="category_machinery" model="gearguard.equipment.category">
+            <field name="name">Machinery</field>
+        </record>
+        
+        <record id="category_electronics" model="gearguard.equipment.category">
+            <field name="name">Electronics</field>
+        </record>
+        
+        <record id="category_vehicles" model="gearguard.equipment.category">
+            <field name="name">Vehicles</field>
+        </record>
+        
+        <record id="category_computers" model="gearguard.equipment.category">
+            <field name="name">Computers</field>
+        </record>
+        
+        <!-- Demo Equipment -->
+        <record id="equipment_cnc_machine" model="gearguard.equipment">
+            <field name="name">CNC Milling Machine</field>
+            <field name="serial_number">CNC-2024-001</field>
+            <field name="category_id" ref="category_machinery"/>
+            <field name="department_id" ref="department_production"/>
+            <field name="location">Workshop A, Bay 3</field>
+            <field name="team_id" ref="team_mechanics"/>
+            <field name="purchase_date" eval="time.strftime('%Y-%m-%d', time.localtime(time.time() - 365*24*60*60))"/>
+            <field name="warranty_months">24</field>
+        </record>
+        
+        <record id="equipment_forklift" model="gearguard.equipment">
+            <field name="name">Electric Forklift</field>
+            <field name="serial_number">FLK-2023-045</field>
+            <field name="category_id" ref="category_vehicles"/>
+            <field name="department_id" ref="department_production"/>
+            <field name="location">Warehouse B</field>
+            <field name="team_id" ref="team_mechanics"/>
+            <field name="purchase_date" eval="time.strftime('%Y-%m-%d', time.localtime(time.time() - 730*24*60*60))"/>
+            <field name="warranty_months">36</field>
+        </record>
+        
+        <record id="equipment_server" model="gearguard.equipment">
+            <field name="name">Main Application Server</field>
+            <field name="serial_number">SRV-2024-HP-001</field>
+            <field name="category_id" ref="category_computers"/>
+            <field name="department_id" ref="department_it"/>
+            <field name="location">Data Center, Rack 5</field>
+            <field name="team_id" ref="team_it_support"/>
+            <field name="purchase_date" eval="time.strftime('%Y-%m-%d', time.localtime(time.time() - 180*24*60*60))"/>
+            <field name="warranty_months">36</field>
+        </record>
+        
+        <record id="equipment_hvac" model="gearguard.equipment">
+            <field name="name">HVAC Unit - Building A</field>
+            <field name="serial_number">HVAC-2022-101</field>
+            <field name="category_id" ref="category_electronics"/>
+            <field name="department_id" ref="department_administration"/>
+            <field name="location">Building A, Rooftop</field>
+            <field name="team_id" ref="team_electricians"/>
+            <field name="purchase_date" eval="time.strftime('%Y-%m-%d', time.localtime(time.time() - 900*24*60*60))"/>
+            <field name="warranty_months">12</field>
+        </record>
+        
+        <!-- Demo Requests -->
+        <record id="request_cnc_oil_leak" model="gearguard.request">
+            <field name="subject">Oil Leak in Hydraulic System</field>
+            <field name="description">&lt;p&gt;Noticed oil leaking from the hydraulic lines during operation. Machine needs immediate attention.&lt;/p&gt;</field>
+            <field name="request_type">corrective</field>
+            <field name="equipment_id" ref="equipment_cnc_machine"/>
+            <field name="category_id" ref="category_machinery"/>
+            <field name="team_id" ref="team_mechanics"/>
+            <field name="stage_id" ref="gearguard.stage_new"/>
+            <field name="priority">2</field>
+        </record>
+        
+        <record id="request_forklift_checkup" model="gearguard.request">
+            <field name="subject">Quarterly Maintenance Checkup</field>
+            <field name="description">&lt;p&gt;Scheduled quarterly preventive maintenance for the forklift.&lt;/p&gt;</field>
+            <field name="request_type">preventive</field>
+            <field name="equipment_id" ref="equipment_forklift"/>
+            <field name="category_id" ref="category_vehicles"/>
+            <field name="team_id" ref="team_mechanics"/>
+            <field name="stage_id" ref="gearguard.stage_new"/>
+            <field name="scheduled_date" eval="time.strftime('%Y-%m-%d 09:00:00', time.localtime(time.time() + 7*24*60*60))"/>
+            <field name="priority">1</field>
+        </record>
+        
+        <record id="request_server_upgrade" model="gearguard.request">
+            <field name="subject">RAM Upgrade Required</field>
+            <field name="description">&lt;p&gt;Server running low on memory. Need to upgrade RAM modules.&lt;/p&gt;</field>
+            <field name="request_type">corrective</field>
+            <field name="equipment_id" ref="equipment_server"/>
+            <field name="category_id" ref="category_computers"/>
+            <field name="team_id" ref="team_it_support"/>
+            <field name="stage_id" ref="gearguard.stage_in_progress"/>
+            <field name="priority">2</field>
+        </record>
+        
+    </data>
+</odoo>

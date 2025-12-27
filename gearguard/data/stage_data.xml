@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        
+        <!-- Default Request Stages -->
+        <record id="stage_new" model="gearguard.request.stage">
+            <field name="name">New</field>
+            <field name="sequence">1</field>
+            <field name="fold">False</field>
+            <field name="is_closed">False</field>
+            <field name="is_scrap">False</field>
+        </record>
+        
+        <record id="stage_in_progress" model="gearguard.request.stage">
+            <field name="name">In Progress</field>
+            <field name="sequence">2</field>
+            <field name="fold">False</field>
+            <field name="is_closed">False</field>
+            <field name="is_scrap">False</field>
+        </record>
+        
+        <record id="stage_repaired" model="gearguard.request.stage">
+            <field name="name">Repaired</field>
+            <field name="sequence">3</field>
+            <field name="fold">True</field>
+            <field name="is_closed">True</field>
+            <field name="is_scrap">False</field>
+        </record>
+        
+        <record id="stage_scrap" model="gearguard.request.stage">
+            <field name="name">Scrap</field>
+            <field name="sequence">4</field>
+            <field name="fold">True</field>
+            <field name="is_closed">True</field>
+            <field name="is_scrap">True</field>
+        </record>
+        
+    </data>
+</odoo>

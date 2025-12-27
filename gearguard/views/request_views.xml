@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Request Kanban View -->
+    <record id="view_request_kanban" model="ir.ui.view">
+        <field name="name">gearguard.request.kanban</field>
+        <field name="model">gearguard.request</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="stage_id" class="o_kanban_small_column" 
+                    on_create="quick_create" quick_create_view="gearguard.view_request_form_quick_create">
+                <field name="stage_id" options="{'group_by_tooltip': {'name': 'Stage'}}"/>
+                <field name="color"/>
+                <field name="technician_id"/>
+                <field name="is_overdue"/>
+                <field name="priority"/>
+                <field name="request_type"/>
+                <progressbar field="priority" colors='{"0": "muted", "1": "info", "2": "warning", "3": "danger"}'/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click #{record.is_overdue.raw_value ? 'oe_kanban_card_danger' : ''}">
+                            <div class="oe_kanban_content">
+                                <div class="o_kanban_record_top mb-2">
+                                    <div class="o_kanban_record_headings">
+                                        <strong class="o_kanban_record_title">
+                                            <field name="name"/>
+                                        </strong>
+                                    </div>
+                                    <div class="o_dropdown_kanban dropdown">
+                                        <a role="button" class="dropdown-toggle o-no-caret btn" 
+                                           data-bs-toggle="dropdown" href="#" aria-label="Dropdown menu" title="Dropdown menu">
+                                            <span class="fa fa-ellipsis-v"/>
+                                        </a>
+                                        <div class="dropdown-menu" role="menu">
+                                            <a t-if="widget.editable" role="menuitem" type="edit" class="dropdown-item">Edit</a>
+                                            <a t-if="widget.deletable" role="menuitem" type="delete" class="dropdown-item">Delete</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="o_kanban_record_body">
+                                    <field name="subject"/>
+                                    <div class="mt-2">
+                                        <span class="badge rounded-pill text-bg-primary me-1">
+                                            <field name="equipment_id"/>
+                                        </span>
+                                        <span t-if="record.request_type.raw_value == 'preventive'" 
+                                              class="badge rounded-pill text-bg-info">Preventive</span>
+                                        <span t-if="record.request_type.raw_value == 'corrective'" 
+                                              class="badge rounded-pill text-bg-warning">Corrective</span>
+                                    </div>
+                                    <div t-if="record.is_overdue.raw_value" class="mt-2">
+                                        <span class="badge rounded-pill text-bg-danger">
+                                            <i class="fa fa-clock-o"/> Overdue
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="o_kanban_record_bottom mt-2">
+                                    <div class="oe_kanban_bottom_left">
+                                        <field name="priority" widget="priority"/>
+                                        <field name="activity_ids" widget="kanban_activity"/>
+                                    </div>
+                                    <div class="oe_kanban_bottom_right">
+                                        <field name="technician_id" widget="many2one_avatar_user" 
+                                               options="{'display_avatar_name': True}"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    
+    <!-- Quick Create Form for Kanban -->
+    <record id="view_request_form_quick_create" model="ir.ui.view">
+        <field name="name">gearguard.request.form.quick_create</field>
+        <field name="model">gearguard.request</field>
+        <field name="priority">1000</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="subject" placeholder="Subject"/>
+                    <field name="equipment_id" placeholder="Equipment" options="{'no_create': True}"/>
+                </group>
+            </form>
+        </field>
+    </record>
+    
+    <!-- Request Tree View -->
+    <record id="view_request_tree" model="ir.ui.view">
+        <field name="name">gearguard.request.tree</field>
+        <field name="model">gearguard.request</field>
+        <field name="arch" type="xml">
+            <tree string="Maintenance Requests" decoration-danger="is_overdue==True">
+                <field name="name"/>
+                <field name="subject"/>
+                <field name="request_type" optional="show"/>
+                <field name="equipment_id"/>
+                <field name="team_id"/>
+                <field name="technician_id" widget="many2one_avatar_user"/>
+                <field name="scheduled_date"/>
+                <field name="stage_id"/>
+                <field name="duration_hours" optional="hide"/>
+                <field name="is_overdue" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+    
+    <!-- Request Form View -->
+    <record id="view_request_form" model="ir.ui.view">
+        <field name="name">gearguard.request.form</field>
+        <field name="model">gearguard.request</field>
+        <field name="arch" type="xml">
+            <form string="Maintenance Request">
+                <header>
+                    <button name="action_assign_to_me" type="object" 
+                            string="Assign to Me" class="btn-primary"
+                            invisible="technician_id == uid"/>
+                    <field name="stage_id" widget="statusbar" 
+                           options="{'clickable': '1', 'fold_field': 'fold'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box"/>
+                    <widget name="web_ribbon" title="Overdue" bg_color="text-bg-danger" 
+                            invisible="not is_overdue"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                        <label for="subject"/>
+                        <h2>
+                            <field name="subject" placeholder="e.g., Leaking Oil, Screen Broken..."/>
+                        </h2>
+                    </div>
+                    <group>
+                        <group string="Request Information">
+                            <field name="request_type" widget="radio" options="{'horizontal': True}"/>
+                            <field name="equipment_id" options="{'no_create': True}"/>
+                            <field name="category_id" readonly="1"/>
+                            <field name="priority"/>
+                        </group>
+                        <group string="Assignment">
+                            <field name="team_id" options="{'no_create': True}"/>
+                            <field name="team_member_ids" invisible="1"/>
+                            <field name="technician_id" widget="many2one_avatar_user"
+                                   options="{'no_create': True}"
+                                   placeholder="Assign a technician..."/>
+                            <field name="user_id" string="Reported By" readonly="1" 
+                                   widget="many2one_avatar_user"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Schedule">
+                            <field name="scheduled_date"/>
+                            <field name="is_overdue" invisible="1"/>
+                        </group>
+                        <group string="Work Details">
+                            <field name="duration_hours" widget="float_time"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description" placeholder="Detailed description of the issue..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    
+    <!-- Request Calendar View -->
+    <record id="view_request_calendar" model="ir.ui.view">
+        <field name="name">gearguard.request.calendar</field>
+        <field name="model">gearguard.request</field>
+        <field name="arch" type="xml">
+            <calendar string="Maintenance Calendar" date_start="scheduled_date" 
+                      color="team_id" mode="month" quick_create="0" event_limit="5"
+                      event_open_popup="True">
+                <field name="name"/>
+                <field name="subject"/>
+                <field name="equipment_id"/>
+                <field name="technician_id" avatar_field="avatar_128"/>
+            </calendar>
+        </field>
+    </record>
+    
+    <!-- Request Pivot View -->
+    <record id="view_request_pivot" model="ir.ui.view">
+        <field name="name">gearguard.request.pivot</field>
+        <field name="model">gearguard.request</field>
+        <field name="arch" type="xml">
+            <pivot string="Maintenance Analysis" sample="1">
+                <field name="team_id" type="row"/>
+                <field name="category_id" type="col"/>
+                <field name="duration_hours" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    
+    <!-- Request Graph View -->
+    <record id="view_request_graph" model="ir.ui.view">
+        <field name="name">gearguard.request.graph</field>
+        <field name="model">gearguard.request</field>
+        <field name="arch" type="xml">
+            <graph string="Maintenance Requests" type="bar" sample="1">
+                <field name="team_id"/>
+                <field name="duration_hours" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    
+    <!-- Request Search View -->
+    <record id="view_request_search" model="ir.ui.view">
+        <field name="name">gearguard.request.search</field>
+        <field name="model">gearguard.request</field>
+        <field name="arch" type="xml">
+            <search string="Search Requests">
+                <field name="name" string="Request" 
+                       filter_domain="['|', ('name', 'ilike', self), ('subject', 'ilike', self)]"/>
+                <field name="subject"/>
+                <field name="equipment_id"/>
+                <field name="team_id"/>
+                <field name="technician_id"/>
+                <field name="category_id"/>
+                <separator/>
+                <filter name="my_requests" string="My Requests" 
+                        domain="[('technician_id', '=', uid)]"/>
+                <filter name="unassigned" string="Unassigned" 
+                        domain="[('technician_id', '=', False)]"/>
+                <separator/>
+                <filter name="corrective" string="Corrective" 
+                        domain="[('request_type', '=', 'corrective')]"/>
+                <filter name="preventive" string="Preventive" 
+                        domain="[('request_type', '=', 'preventive')]"/>
+                <separator/>
+                <filter name="overdue" string="Overdue" 
+                        domain="[('is_overdue', '=', True)]"/>
+                <separator/>
+                <filter name="today" string="Today" 
+                        domain="[('scheduled_date', '&gt;=', time.strftime('%%Y-%%m-%%d 00:00:00')), 
+                                 ('scheduled_date', '&lt;=', time.strftime('%%Y-%%m-%%d 23:59:59'))]"/>
+                <filter name="this_week" string="This Week"
+                        domain="[('scheduled_date', '&gt;=', (context_today() - relativedelta(days=context_today().weekday())).strftime('%%Y-%%m-%%d')), 
+                                 ('scheduled_date', '&lt;', (context_today() + relativedelta(days=7-context_today().weekday())).strftime('%%Y-%%m-%%d'))]"/>
+                <separator/>
+                <group expand="1" string="Group By">
+                    <filter name="group_by_stage" string="Stage" context="{'group_by': 'stage_id'}"/>
+                    <filter name="group_by_team" string="Team" context="{'group_by': 'team_id'}"/>
+                    <filter name="group_by_technician" string="Technician" context="{'group_by': 'technician_id'}"/>
+                    <filter name="group_by_equipment" string="Equipment" context="{'group_by': 'equipment_id'}"/>
+                    <filter name="group_by_category" string="Category" context="{'group_by': 'category_id'}"/>
+                    <filter name="group_by_type" string="Type" context="{'group_by': 'request_type'}"/>
+                    <filter name="group_by_department" string="Equipment Department" 
+                            context="{'group_by': 'equipment_department_id'}"/>
+                    <filter name="group_by_owner" string="Equipment Owner" 
+                            context="{'group_by': 'equipment_owner_id'}"/>
+                    <filter name="group_by_scheduled_month" string="Scheduled Date" 
+                            context="{'group_by': 'scheduled_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    
+    <!-- Request Main Action -->
+    <record id="action_request" model="ir.actions.act_window">
+        <field name="name">Maintenance Requests</field>
+        <field name="res_model">gearguard.request</field>
+        <field name="view_mode">kanban,tree,form,calendar,pivot,graph</field>
+        <field name="search_view_id" ref="view_request_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first maintenance request
+            </p>
+            <p>
+                Track equipment breakdowns and schedule routine maintenance.
+            </p>
+        </field>
+    </record>
+    
+    <!-- Calendar Action for Preventive Requests -->
+    <record id="action_request_calendar_preventive" model="ir.actions.act_window">
+        <field name="name">Scheduled Maintenance</field>
+        <field name="res_model">gearguard.request</field>
+        <field name="view_mode">calendar,kanban,tree,form</field>
+        <field name="domain">[('request_type', '=', 'preventive')]</field>
+        <field name="context">{'default_request_type': 'preventive'}</field>
+        <field name="search_view_id" ref="view_request_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Schedule preventive maintenance
+            </p>
+            <p>
+                Plan routine checkups and scheduled maintenance tasks.
+            </p>
+        </field>
+    </record>
+    
+    <!-- Pivot/Graph Report Action -->
+    <record id="action_request_reports" model="ir.actions.act_window">
+        <field name="name">Maintenance Reports</field>
+        <field name="res_model">gearguard.request</field>
+        <field name="view_mode">pivot,graph</field>
+        <field name="search_view_id" ref="view_request_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Analyze maintenance data
+            </p>
+        </field>
+    </record>
+    
+</odoo>
