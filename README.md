@@ -59,6 +59,14 @@ gearguard/
 └── demo/
     └── demo_data.xml         # Demo/sample data
 ```
+##SCREENSHOTS:
+<img width="1582" height="957" alt="image" src="https://github.com/user-attachments/assets/792a07c8-490d-4bab-a417-4ea184560d5b" />
+<img width="1582" height="957" alt="image" src="https://github.com/user-attachments/assets/ec055f15-55b6-4e27-8228-48678cd343dd" />
+<img width="1582" height="957" alt="image" src="https://github.com/user-attachments/assets/3329a025-8ade-4eeb-ba8c-88e049fcd045" />
+<img width="1582" height="957" alt="image" src="https://github.com/user-attachments/assets/ee6de9d3-2a4c-43e2-97e6-74d6325648ae" />
+
+<img width="1582" height="957" alt="image" src="https://github.com/user-attachments/assets/8339450e-08f5-438f-8423-443ce1f001bf" />
+
 
 ## License
 
